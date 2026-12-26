@@ -24,7 +24,7 @@ class RivableSwitch(RivableEntity, SwitchEntity):
     @property
     def is_on(self) -> bool | None:
         state = (self.reading or {}).get("state")
-        return {"on": True, "off": False}.get(state)
+        return {"on": True, "off": False, "disabled": False, "unavailable": False}.get(state)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.do(f"{self.topic}_on")

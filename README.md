@@ -1,82 +1,99 @@
 # rivable
 
-[![test](https://github.com/ozona-systems/rivable/actions/workflows/test.yml/badge.svg)](https://github.com/ozona-systems/rivable/actions/workflows/test.yml)
-[![PyPI](https://img.shields.io/pypi/v/rivable.svg)](https://pypi.org/project/rivable/)
-[![Python](https://img.shields.io/pypi/pyversions/rivable.svg)](https://pypi.org/project/rivable/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Talk to your own Rivian over Parallax, the layer Rivian's app uses for its newer commands, and know whether the vehicle did
+what you asked. It runs from Python, from the command line, in Home Assistant, or inside a service of your own.
 
-A small Python client for the **Parallax** layer of the Rivian API — the signed messages the Rivian app uses to send a
-command to your own R1T/R1S and read the truck's own answer.
+> **Status: early.** Checked on one vehicle, a Gen 1 R1T on software 2026.46.0. [What it covers](docs/coverage.md) says
+> which commands have been done on it and which haven't. Rivian doesn't publish this API and can change it any day.
 
-It covers the newer commands the older `sendVehicleCommand` libraries don't — Pet Comfort, climate hold, defrost, the
-charge limit — plus the parked-energy and charging readings. It's for your own vehicle, with your own enrolled phone
-key, the same footing as [rivian-python-client](https://github.com/the-mace/rivian-python-api) and the
-[Home Assistant Rivian integration](https://github.com/the-mace/rivian-ha).
+```python
+out = await truck.do("charge_limit", 80)
+out.done    # True: the truck said it did it. False: it said it didn't, and out.why. None: it never said
+```
 
-## Why
-
-Rivian's cloud accepts a command and returns `success` before the truck has done anything. rivable builds the signed
-message, and reads the **truck's own reply** on the command-state channel, so "done" means the vehicle did it — not that
-the request was accepted.
+Rivian's cloud answers "success" the moment it accepts a command, whatever the vehicle then does. rivable waits for the
+vehicle's own answer, and tells you when there isn't one.
 
 ## Install
 
 ```sh
-pip install rivable
+pip install rivable             # add [pair] for the one step that needs Bluetooth: pip install 'rivable[pair]'
 ```
 
-## Quickstart
+Python 3.11 or newer.
+
+## Set up
+
+```sh
+rivable login                   # your Rivian account, and the code it sends you
+rivable setup                   # adds a phone key, then pairs it. Do this one sitting in the vehicle
+rivable vehicles
+```
+
+Reading only needs `login`. Commands need the phone key. [Setting up](docs/setup.md) has the details, and how to undo it.
+
+## Command line
+
+```sh
+rivable status                  # everything the vehicle last said
+rivable status battery charging
+rivable watch                   # every reading as it comes, one JSON line each
+rivable commands                # what it can be told
+rivable do charge_limit 80
+rivable do unlock --yes         # what unlocks, opens or moves something wants a yes
+```
+
+`do` exits 0 when it's done, 1 when it isn't, and 2 when the vehicle never said.
+
+## Python
 
 ```python
-import time, rivable
+import asyncio
+from rivable import Cloud, FileStore, Truck
 
-# Once: make a keypair, enroll the public hex as a phone key on your account, keep the PEM.
-pem, pub = rivable.new_phone_key()
+async def main():
+    async with Cloud(FileStore()) as cloud:             # what rivable login saved
+        truck = Truck(cloud, await cloud.vehicle())
+        print(await truck.read("battery", "charging"))
+        out = await truck.do("defrost_on")
+        print("done" if out else out.why)
 
-# Per truck: the HMAC key. vehicle_public_hex and identity_id come from your account (getUserInfo / vas).
-key = rivable.shared_key(pem, vehicle_public_hex)
-
-# Build and sign a command.
-payload = rivable.signed("defrost_on", vehicle_id, identity_id, key, time.time())
-
-# The charge limit carries a value (50–100%).
-payload = rivable.envelope(rivable.LIMIT, rivable.limit(80), vehicle_id, identity_id, key, time.time())
-
-# Send `payload` with the SendRemoteCommand mutation (rivable.SEND) on your authenticated session.
-# Subscribe to vehicleCommandStatePx (rivable.STATE) FIRST, then read the truck's word:
-verdict = rivable.answer(state_payload_b64)   # {"progress", "status", "error"} — only complete + success is done
+asyncio.run(main())
 ```
 
-rivable handles the Parallax command layer, not account login. Pair it with rivian-python-client for the session.
+## Home Assistant, or your own service
 
-## Commands
+[Home Assistant](docs/home-assistant.md): an integration, installed through HACS. Its switches turn when the vehicle says
+so, not when they're pressed.
 
-| name | what it does |
+[Your own service](docs/integrate.md): a `Hub` keeps one vehicle's state live, calls you when something changes, and takes
+commands. Bring your own storage for the keys. The Home Assistant integration is built on the same `Hub`.
+
+## Documentation
+
+| | |
 |---|---|
-| `pet_comfort_on` / `pet_comfort_off` | Pet Comfort |
-| `climate_hold_on` / `climate_hold_off` | Rivian's own climate hold |
-| `defrost_on` / `defrost_off` | defrost / defog |
-| `charge_limit` | set the charge limit, 50–100% |
+| [What it covers](docs/coverage.md) | every command and reading, and what's confirmed |
+| [How the API works](docs/parallax.md) | signing in, keys, commands, answers and topics, down to the bytes |
+| [Field charging and outlets](docs/field-charging.md) | what can be read, and what can't be switched |
+| [Setting up](docs/setup.md) | the account, the phone key, pairing, and removing it all |
+| [Home Assistant](docs/home-assistant.md) | installing it, and its entities |
+| [Your own service](docs/integrate.md) | building on it |
 
-Reads: `parked()` (where the energy went while parked), the charging-power helpers, and `answer()` for a command's
-result. The full command and state surface, message schemas, and the signing scheme are in
-**[docs/PROTOCOL.md](docs/PROTOCOL.md)**.
+## Other projects
 
-## Scope
+[rivian-python-client](https://github.com/bretterer/rivian-python-client) is the fuller client: it covers more of Rivian's
+API, on more vehicles, and has Parallax commands too.
+[home-assistant-rivian](https://github.com/bretterer/home-assistant-rivian) is the Home Assistant integration most owners want. rivable is smaller: it's for when you need to know a command was done,
+or want a piece to build on. It pairs over Bluetooth with rivian-python-client's code, and its tests check every command
+against it.
 
-Observed on a Gen 1 R1T. Media control and Camp/outlet switching are **not** vehicle commands — the app exposes them
-only as reads, so rivable can't send them (see the protocol doc). Honk is refused for an enrolled key.
+## About
 
-## Related
+rivable is built and maintained by [Ozona Systems](https://ozona.systems), a software and hardware research and
+development group in Austin, Texas. We use this layer in Outspan, our app for travelers and overlanders.
 
-- [rivian-python-client](https://github.com/the-mace/rivian-python-api) — account login and the classic command set
-- [Home Assistant Rivian](https://github.com/the-mace/rivian-ha) — the integration most owners already run
+Rivian is a trademark of Rivian. This project isn't affiliated with or endorsed by Rivian, and works only with your own
+vehicle and account.
 
-## Contributing
-
-Issues and pull requests welcome. `pip install -e . pytest && python -m pytest -q` before a PR; CI runs the suite on
-3.10–3.13.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT licensed.
