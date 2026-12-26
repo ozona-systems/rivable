@@ -7,12 +7,13 @@ import uuid
 import aiohttp
 
 from . import protocol
-from .errors import RivableError, SignInError
+from .errors import RefusedError, RivableError, SignInError
 
 URL = "wss://api.rivian.com/gql-consumer-subscriptions/graphql"
 CLIENT = {"client-name": "com.rivian.ios.consumer-apollo-ios", "client-version": "1.13.0-1494"}
 ACK_S = 5
 PING_S = 20
+TOO_MANY = 1013
 
 
 class Line:
@@ -57,6 +58,8 @@ class Line:
                           aiohttp.WSMsgType.ERROR):
                 if self.ws.close_code in (4401, 4403):
                     raise SignInError("the session has ended: sign in again")
+                if self.ws.close_code == TOO_MANY:
+                    raise RefusedError("Rivian is limiting how often we connect: wait ten minutes", "RATE_LIMITED")
                 raise RivableError(f"the live line closed ({self.ws.close_code})")
             if m.type != aiohttp.WSMsgType.TEXT:
                 continue

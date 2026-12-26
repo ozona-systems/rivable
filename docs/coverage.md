@@ -14,34 +14,37 @@ our vehicle doesn't send it.
 A vehicle takes a command only if Rivian lists it as able to. `rivable` checks that list first, and `truck.can("lock")` asks
 it.
 
+What's left untested is the tailgate and the gear tunnel, which can't be shut from outside, the charge port, and the R1S's
+liftgate. The rear seats' heat is confirmed on the vehicle's answer alone: we found nothing in its state to check it against.
+
 <!-- from the catalog: python -m rivable.coverage docs/coverage.md -->
 ## Commands
 
 | Command | Does | Value | Status |
 |---|---|---|---|
-| `pet_comfort_on` | Pet Comfort on | – | untested |
+| `pet_comfort_on` | Pet Comfort on | – | confirmed |
 | `pet_comfort_off` | Pet Comfort off | – | confirmed |
 | `climate_hold_on` | Climate hold on | – | confirmed |
 | `climate_hold_off` | Climate hold off | – | confirmed |
 | `defrost_on` | Defrost on | – | confirmed |
 | `defrost_off` | Defrost off | – | confirmed |
-| `climate_on` | Warm or cool the cabin | – | untested |
-| `climate_off` | Stop that | – | untested |
-| `cabin_temperature` | The cabin temperature | °C, 16 to 29 | untested |
-| `driver_seat_heat` | Driver seat heat | 0 (off) to 3 | untested |
-| `passenger_seat_heat` | Passenger seat heat | 0 (off) to 3 | untested |
-| `rear_left_seat_heat` | Rear left seat heat | 0 (off) to 3 | untested |
-| `rear_right_seat_heat` | Rear right seat heat | 0 (off) to 3 | untested |
-| `driver_seat_vent` | Driver seat cooling | 0 (off) to 3 | untested |
-| `passenger_seat_vent` | Passenger seat cooling | 0 (off) to 3 | untested |
-| `wheel_heat` | Steering wheel heat | 0 (off) to 3 | untested |
+| `climate_on` | Warm or cool the cabin | – | confirmed |
+| `climate_off` | Stop that | – | confirmed |
+| `cabin_temperature` | The cabin temperature | °C, 16 to 29 | confirmed |
+| `driver_seat_heat` | Driver seat heat | 0 (off) to 3 | confirmed |
+| `passenger_seat_heat` | Passenger seat heat | 0 (off) to 3 | confirmed |
+| `rear_left_seat_heat` | Rear left seat heat | 0 (off) to 3 | confirmed |
+| `rear_right_seat_heat` | Rear right seat heat | 0 (off) to 3 | confirmed |
+| `driver_seat_vent` | Driver seat cooling | 0 (off) to 3 | confirmed |
+| `passenger_seat_vent` | Passenger seat cooling | 0 (off) to 3 | confirmed |
+| `wheel_heat` | Steering wheel heat | 0 (off) to 3 | confirmed |
 | `charge_limit` | The charge limit | %, 50 to 100 | confirmed |
-| `start_charging` | Start charging | – | untested |
-| `stop_charging` | Stop charging | – | untested |
-| `lock` | Lock everything | – | untested |
-| `unlock` | Unlock everything | – | untested |
-| `open_frunk` | Open the frunk | – | untested |
-| `close_frunk` | Close the frunk | – | untested |
+| `start_charging` | Start charging | – | confirmed |
+| `stop_charging` | Stop charging | – | confirmed |
+| `lock` | Lock everything | – | confirmed |
+| `unlock` | Unlock everything | – | confirmed |
+| `open_frunk` | Open the frunk | – | confirmed |
+| `close_frunk` | Close the frunk | – | confirmed |
 | `open_tailgate` | Drop the tailgate (R1T) | – | untested |
 | `open_liftgate` | Open the liftgate (R1S) | – | untested |
 | `close_liftgate` | Close the liftgate (R1S) | – | untested |
@@ -49,10 +52,10 @@ it.
 | `open_right_gear_tunnel` | Release the right gear tunnel door (R1T) | – | untested |
 | `open_charge_port` | Open the charge port door | – | untested |
 | `close_charge_port` | Close the charge port door | – | untested |
-| `open_windows` | Open the windows | – | untested |
-| `close_windows` | Close the windows | – | untested |
-| `gear_guard_video_on` | Gear Guard video on | – | untested |
-| `gear_guard_video_off` | Gear Guard video off | – | untested |
+| `open_windows` | Open the windows | – | confirmed |
+| `close_windows` | Close the windows | – | confirmed |
+| `gear_guard_video_on` | Gear Guard video on | – | confirmed |
+| `gear_guard_video_off` | Gear Guard video off | – | confirmed |
 
 ## Readings
 
