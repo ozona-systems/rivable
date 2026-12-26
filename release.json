@@ -1,0 +1,8 @@
+{
+  "_": "What this repo ships (docs/process.md). rivable is a Python package published to PyPI, not a deployed service.",
+  "repo": "ozona-systems/rivable",
+  "test_here": "python3 -m pytest -q -p no:cacheprovider",
+  "components": {
+    "rivable": { "title": "rivable", "paths": ["."], "publish": "pypi" }
+  }
+}

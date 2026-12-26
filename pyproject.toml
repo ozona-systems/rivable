@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rivable"
+version = "0.1.0"
+description = "Talk to your own Rivian: a Python client for the Parallax signed-command layer"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Ozona Systems" }]
+keywords = ["rivian", "parallax", "vehicle", "ev", "r1t", "r1s"]
+dependencies = [
+    "cryptography>=42",
+    "httpx>=0.27",
+    "websockets>=12",
+]
+
+[project.urls]
+Homepage = "https://github.com/ozona-systems/rivable"
+Documentation = "https://github.com/ozona-systems/rivable/blob/main/docs/PROTOCOL.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rivable"]
