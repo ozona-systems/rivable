@@ -33,5 +33,6 @@ pytest tests/ha -o norecursedirs=
 - Don't add code copied from Rivian's app. Topics, field numbers and what they mean are fine.
 - Keep it free of any one service's assumptions: no config files, no global state, no logging setup.
 - The tables in `docs/coverage.md` are written from the catalog: `python -m rivable.coverage docs/coverage.md`.
+  So is its picture: `python docs/img/draw.py`.
 
 Commit subjects start with a type: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:`.
