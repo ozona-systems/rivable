@@ -1,29 +1,13 @@
-"""rivable — talk to your own Rivian over the Parallax signed-command layer.
+"""rivable: talk to your own Rivian over Parallax, and know whether it did what you asked."""
 
-Build and sign a command, send it through your authenticated Rivian session, and read the truck's own answer. See
-docs/PROTOCOL.md for the full command and state surface.
-"""
-
-from .protocol import (
-    ANSWERS,
-    COMMANDS,
-    PROGRESS,
-    QUERY,
-    SEND,
-    STATE,
-    answer,
-    envelope,
-    fields,
-    limit,
-    parked,
-    signed,
-)
-from .signing import new_phone_key, shared_key
+from .catalog import COMMANDS, TOPICS, Command, Topic
+from .cloud import Cloud, PhoneKey, Vehicle
+from .errors import NotSetUpError, NotSupportedError, RefusedError, RivableError, SignInError
+from .hub import Hub
+from .store import FileStore, Keys, MemoryStore, Store
+from .truck import Outcome, Truck
 
 __version__ = "0.1.0"
-__all__ = [
-    "shared_key", "new_phone_key",
-    "signed", "envelope", "limit", "answer", "parked", "fields",
-    "COMMANDS", "ANSWERS", "PROGRESS", "SEND", "STATE", "QUERY",
-    "__version__",
-]
+__all__ = ["COMMANDS", "TOPICS", "Cloud", "Command", "FileStore", "Hub", "Keys", "MemoryStore", "NotSetUpError",
+           "NotSupportedError", "Outcome", "PhoneKey", "RefusedError", "RivableError", "SignInError", "Store", "Topic", "Truck",
+           "Vehicle", "__version__"]

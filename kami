@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-case "${1:-}" in
-  test) shift; python3 -m pytest -q "$@" ;;
-  *) echo "kami test (see docs/process.md)" ;;
-esac

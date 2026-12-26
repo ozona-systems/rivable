@@ -1,15 +1,42 @@
 name: test
-on: [push, pull_request, workflow_dispatch]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+# Private, it runs on our own runner. Public, on GitHub's (free for public repos), so outside pull requests never touch our
+# hardware.
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "linux", "deimos"]') || 'ubuntu-latest' }}
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.10", "3.11", "3.12", "3.13"]
+        python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -e . pytest
+      - run: python -m pip install -e '.[test]'
+      - run: ruff check .
       - run: python -m pytest -q
+
+  home-assistant:
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "linux", "deimos"]') || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e '.[ha,pair]'
+      - run: python -m pytest -q tests/ha -o norecursedirs=

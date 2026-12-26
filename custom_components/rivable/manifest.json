@@ -1,0 +1,22 @@
+{
+  "domain": "rivable",
+  "name": "Rivable",
+  "after_dependencies": [
+    "bluetooth_adapters"
+  ],
+  "codeowners": [
+    "@ozona-systems"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/ozona-systems/rivable/blob/main/docs/home-assistant.md",
+  "integration_type": "device",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/ozona-systems/rivable/issues",
+  "loggers": [
+    "rivable"
+  ],
+  "requirements": [
+    "rivable[pair]==0.1.0"
+  ],
+  "version": "0.1.0"
+}

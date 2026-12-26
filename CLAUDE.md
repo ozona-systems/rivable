@@ -1,17 +1,17 @@
-# rivable — read this first
+# rivable: read this first
 
-A Python client for the Rivian **Parallax** signed-command layer — your own vehicle, your own enrolled key.
+A Python library for your own Rivian over Parallax. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules and how to run the tests.
 
-## Rules
-1. **Build from the protocol, never decompiled app source.** `docs/PROTOCOL.md` is the reference.
-2. **Tests for everything.** `python -m pytest -q` passes before a push.
-3. **Typed commit subjects**: `feat:` · `fix:` · `docs:` · `test:` · `chore:` · `refactor:` · `perf:` · `ci:`
-4. **Docs are short and plain.**
-
-## Layout
 | | |
 |---|---|
-| `src/rivable/protocol.py` | the wire format: build a command, decode the truck's answer and readings |
-| `src/rivable/signing.py` | the enrolled-key signing (ECDH → HKDF → HMAC) |
-| `docs/PROTOCOL.md` | the full command and state surface |
-| `tests/` | the suite |
+| `src/rivable/catalog.py` | every command and reading, and whether it's confirmed. The docs and the command line come from it |
+| `src/rivable/protocol.py`, `signing.py`, `decode.py` | the bytes, with no network |
+| `src/rivable/cloud.py`, `live.py`, `pairing.py` | Rivian's gateway, the live line, Bluetooth |
+| `src/rivable/truck.py`, `hub.py` | what people use: one vehicle, and one vehicle kept live |
+| `custom_components/rivable/` | Home Assistant, on `Hub` |
+| `docs/parallax.md`, `docs/coverage.md` | how the API works, and what's covered |
+
+- Never code from Rivian's app. Topics, field numbers and what they mean only.
+- Nothing is "confirmed" until a real vehicle said so. Docs are short and plain.
+- A release: the version in `src/rivable/__init__.py` and twice in the Home Assistant `manifest.json`, a CHANGELOG entry, then
+  a GitHub release tagged `v<version>`. That publishes to PyPI.
