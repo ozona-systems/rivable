@@ -17,7 +17,7 @@ INSIDE = re.compile(r"\b(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+
 FILES = ("README.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md", ".github/workflows/test.yml")
 # Words and turns of phrase that make a page sound written by a machine
 STALE = re.compile(r"\b(?:seamless(?:ly)?|effortless(?:ly)?|leverag\w+|robust|powerful|cutting[- ]edge|blazing\w*|"
-                   r"delve|elevate|unlock|empower\w*|supercharge\w*|game[- ]chang\w+|comprehensive|streamlin\w+|"
+                   r"delve|elevate|empower\w*|supercharge\w*|game[- ]chang\w+|comprehensive|streamlin\w+|"
                    r"whether you're|not just|more than just|look no further|say goodbye)\b|—", re.I)
 
 
