@@ -1,25 +1,71 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.24"]
 build-backend = "hatchling.build"
 
 [project]
 name = "rivable"
-version = "0.1.0"
-description = "Talk to your own Rivian: a Python client for the Parallax signed-command layer"
+dynamic = ["version"]
+description = "Talk to your own Rivian over Parallax, and know whether it did what you asked"
 readme = "README.md"
-license = { text = "MIT" }
-requires-python = ">=3.10"
-authors = [{ name = "Ozona Systems" }]
-keywords = ["rivian", "parallax", "vehicle", "ev", "r1t", "r1s"]
-dependencies = [
-    "cryptography>=42",
-    "httpx>=0.27",
-    "websockets>=12",
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Ozona Systems", email = "hello@ozona.systems" }]
+keywords = ["rivian", "parallax", "r1t", "r1s", "ev", "home assistant", "overland"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Home Automation",
+    "Typing :: Typed",
 ]
+dependencies = [
+    "aiohttp>=3.9",
+    "cryptography>=42",
+]
+
+[project.optional-dependencies]
+pair = ["rivian-python-client[ble]>=2.7"]
+test = ["pytest>=8", "pytest-asyncio>=0.23", "rivian-python-client[ble]>=2.9.2", "ruff>=0.6"]
+ha = ["pytest-homeassistant-custom-component"]
+
+[project.scripts]
+rivable = "rivable.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/ozona-systems/rivable"
-Documentation = "https://github.com/ozona-systems/rivable/blob/main/docs/PROTOCOL.md"
+Documentation = "https://github.com/ozona-systems/rivable/tree/main/docs"
+Issues = "https://github.com/ozona-systems/rivable/issues"
+Changelog = "https://github.com/ozona-systems/rivable/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/rivable/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rivable"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["tests/ha"]      # needs Home Assistant: pytest tests/ha
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = [".", "tests"]
+
+[tool.ruff]
+line-length = 128
+target-version = "py311"
+per-file-target-version = { "custom_components/**" = "py313", "tests/ha/**" = "py313" }
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_reference.py" = ["E402"]

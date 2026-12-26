@@ -1,7 +1,6 @@
-"""The Parallax wire format: how a command is built and signed, and how the truck's answers and readings decode.
+"""The wire format: how a command is built and signed, and how the truck's word on it reads. docs/parallax.md
 
-A message is one topic, its payload a base64 protobuf. Commands go through the SendRemoteCommand mutation and the
-truck answers on the vehicleCommandStatePx subscription; readings come on parallaxMessages. Signing is in signing.py.
+What each command and topic is lives in catalog.py; what the readings mean, in decode.py.
 """
 
 import base64
@@ -11,31 +10,16 @@ import hmac
 import struct
 import uuid
 
-QUERY = ("subscription ParallaxMessages($vehicleId: String!, $rvms: [String!]) { "
-         "parallaxMessages(vehicleId: $vehicleId, rvms: $rvms) { payload timestamp rvm } }")
 SEND = ("mutation SendRemoteCommand($vehicleId: String!, $model: String!, $parallaxPayloadB64: String!) { "
         "sendParallaxPayload(payload: $parallaxPayloadB64, meta: { vehicleId: $vehicleId model: $model "
         "isVehicleModelOp: true requiresWakeup: true } ) { success sequenceNumber } }")
+MESSAGES = ("subscription ParallaxMessages($vehicleId: String!, $rvms: [String!]) { "
+            "parallaxMessages(vehicleId: $vehicleId, rvms: $rvms) { payload timestamp rvm } }")
 STATE = ("subscription vehicleCommandStatePx($vehicleId: String!, $commandId: String!) { "
          "vehicleCommandStatePx(vehicleId: $vehicleId, commandId: $commandId) { payload } }")
 
-BREAKDOWN = "energy_edge_compute.graphs.charge_session_breakdown"
-GRAPH = "energy_edge_compute.graphs.charging_graph_global"
-PARKED = "energy_edge_compute.graphs.parked_energy_distributions"
-TOPICS = (BREAKDOWN, GRAPH)
-OLD_S = 180
-MAX_KW = 500
-
-PET, HOLD, DEFROST = "comfort.cabin.set_pet_mode", "comfort.cabin.set_climate_hold", "comfort.cabin.set_defrost_defog"
-LIMIT = "charging.energy.set_charge_limit"
-# name -> (topic, payload). payload None means built at call time (charge_limit -> limit()).
-COMMANDS = {"pet_comfort_on": (PET, b"\x08\x01"), "pet_comfort_off": (PET, b"\x08\x02"),
-            "climate_hold_on": (HOLD, b"\x08\x01"), "climate_hold_off": (HOLD, b"\x08\x02"),
-            "defrost_on": (DEFROST, b"\x08\x03"), "defrost_off": (DEFROST, b"\x08\x04"),
-            "charge_limit": (LIMIT, None)}
-LIMITS = (50, 100)
-PROGRESS = {1: "waking up", 2: "checking", 3: "doing it", 4: "complete"}
-ANSWERS = {0: "undefined", 1: "success", 2: "failed", 3: "invalid request", 4: "not supported", 5: "timeout"}
+PROGRESS = {0: "unspecified", 1: "waking_up", 2: "validating", 3: "executing", 4: "complete"}
+ANSWERS = {0: "undefined", 1: "success", 2: "failed", 3: "invalid_request", 4: "not_supported", 5: "timeout"}
 
 
 def _varint(b, i):
@@ -94,17 +78,13 @@ def _b(f, b):
     return _vint(f << 3 | 2) + _vint(len(b)) + b
 
 
-def limit(percent):
-    """charge_limit's payload. ValueError outside what the truck's own screen offers"""
-    n = int(round(float(percent)))
-    if not LIMITS[0] <= n <= LIMITS[1]:
-        raise ValueError(f"the charge limit goes from {LIMITS[0]} to {LIMITS[1]}%")
-    return _i(1, n)
+def _f(f, x):
+    return _vint(f << 3 | 5) + struct.pack("<f", x)
 
 
 def envelope(topic, body, vehicle_id, identity_id, key, now, command_id=None):
-    """one message as sendParallaxPayload's payload: the operation in an envelope, HMAC-signed over its bytes with the
-    derived key (signing.shared_key). command_id ties it to the answer on vehicleCommandStatePx."""
+    """One message as sendParallaxPayload takes it: the operation, in an envelope signed over the operation's bytes.
+    key is signing.shared_key(). command_id is what the truck's answer comes back under."""
     cid = (command_id or uuid.uuid4()).bytes
     ms = int(now * 1000)
     stamp = _i(1, ms // 1000) + _i(2, ms % 1000 * 1_000_000)
@@ -115,19 +95,11 @@ def envelope(topic, body, vehicle_id, identity_id, key, now, command_id=None):
     return base64.b64encode(out).decode()
 
 
-def signed(which, vehicle_id, identity_id, key, now, command_id=None):
-    """a COMMANDS name, enveloped. charge_limit needs its percent -> use envelope(LIMIT, limit(p), ...) directly"""
-    topic, body = COMMANDS[which]
-    if body is None:
-        raise ValueError(f"{which} needs a payload; build it with envelope() and limit()")
-    return envelope(topic, body, vehicle_id, identity_id, key, now, command_id)
-
-
 def answer(payload):
-    """what the truck says about a command -> {progress, status, error}, None when unreadable. Only complete+success
-    is done; failed, invalid request and not supported mean it didn't."""
+    """The truck's word on a command -> {progress, status, error}, None when it can't be read. status is None until
+    there is a result."""
     try:
-        m = fields(base64.b64decode(payload or ""))
+        m = fields(base64.b64decode(payload or "", validate=True))
         if not m:
             return None
         out = {"progress": PROGRESS.get((m.get(3) or [0])[-1], "unknown"), "status": None, "error": None}
@@ -144,17 +116,3 @@ def answer(payload):
         return out
     except (ValueError, TypeError, AttributeError, binascii.Error):
         return None
-
-
-def parked(payload):
-    """where the energy went while parked -> {last_24h, last_8h, this_park: {kwh: {total, climate, outlets, system,
-    gear_guard}, minutes}}. A window the truck doesn't send is left out. Outlets read low on a charger."""
-    out = {}
-    m = fields(base64.b64decode(payload or ""))
-    for n, name in ((1, "last_24h"), (2, "last_8h"), (3, "this_park")):
-        if n in m:
-            w = fields(m[n][-1])
-            out[name] = {"kwh": {k: round((w.get(i) or [0.0])[-1], 2) for i, k in
-                                 ((1, "total"), (2, "climate"), (3, "outlets"), (4, "system"), (5, "gear_guard"))},
-                         "minutes": (w.get(11) or [0])[-1]}
-    return out
