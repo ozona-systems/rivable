@@ -12,6 +12,7 @@ A Python library for your own Rivian over Parallax. [CONTRIBUTING.md](CONTRIBUTI
 | `docs/parallax.md`, `docs/coverage.md` | how the API works, and what's covered |
 
 - Never code from Rivian's app. Topics, field numbers and what they mean only.
+- After changing the catalog: `python -m rivable.coverage docs/coverage.md`, then `python docs/img/draw.py`.
 - Nothing is "confirmed" until a real vehicle said so. Docs are short and plain.
 - A release: the version in `src/rivable/__init__.py` and twice in the Home Assistant `manifest.json`, a CHANGELOG entry, then
   a GitHub release tagged `v<version>`. That publishes to PyPI.
