@@ -106,8 +106,8 @@ def hero(c):
     for points, fill in zip(RIDGES, c["ridges"], strict=True):
         out.append(f'<path d="M{" ".join(map(str, points))} 800 320 0 320z" fill="{fill}"/>')
     out.append(f'<path transform="translate(44 116)" fill="{c["ink"]}" d="{RIVABLE}"/>')
-    out.append(text(50, 156, "Tell your Rivian. Hear it answer.", c["ink"], 26, 500) + "</g>")
-    return svg(800, 320, "rivable: tell your Rivian, hear it answer", out)
+    out.append(text(50, 156, "Python library and CLI for your Rivian", c["ink"], 23, 500) + "</g>")
+    return svg(800, 320, "rivable, a Python library and CLI for your Rivian", out)
 
 
 def answer(c):
@@ -126,7 +126,7 @@ def answer(c):
     out.append(node(190, 110, "send", c["yes"], below=False))
     out.append(f'<circle cx="250" cy="220" r="9" fill="{c["card"]}" stroke="{c["wait"]}" stroke-width="4"/>')
     out.append(text(276, 212, "“success”", c["wait"], 24, 600)
-               + text(276, 244, "It only means the message arrived", c["dim"], 22))
+               + text(276, 244, "Rivian has the message", c["dim"], 22))
     for x, label in ((290, "waking up"), (430, "checking"), (570, "doing it"), (710, "complete")):
         out.append(node(x, 330, label, c["yes"]))
     out.append(node(710, 110, "done", c["yes"], below=False))
@@ -137,7 +137,7 @@ def answer(c):
                '<animate attributeName="opacity" dur="5s" repeatCount="indefinite" values="0;1;1;0" '
                'keyTimes="0;.05;.92;1"/></circle>')
     return svg(800, 400, "A command goes from you to Rivian's cloud, which says success, and on to the vehicle, which "
-                         "wakes up, checks, does it, and says it's complete. Only then is it done.", out)
+                         "wakes up, checks, does it, and reports that it's complete. rivable waits for that report.", out)
 
 
 GROUPS = {"Doors and locks": ("PVS_BD_CMD",), "Charging": ("PVS_ENRG_CMD",), "Gear Guard": ("PVS_SEC_CMD",)}
@@ -166,9 +166,9 @@ def coverage(c):
         out.append(text(772, y + 8, f"{sum(ok)} of {len(ok)}", c["dim"], 22, anchor="end"))
         y += 44
     y += 16
-    out.append(dot(38, y, True) + text(58, y + 8, "confirmed on a real vehicle", c["dim"], 22)
-               + dot(376, y, False) + text(396, y + 8, "not confirmed yet", c["dim"], 22))
-    return svg(800, 356, "How many commands and readings are confirmed on a real vehicle, by group", out)
+    out.append(dot(38, y, True) + text(58, y + 8, "confirmed on a vehicle", c["dim"], 22)
+               + dot(376, y, False) + text(396, y + 8, "untested", c["dim"], 22))
+    return svg(800, 356, "How many commands and readings are confirmed on a vehicle, by group", out)
 
 
 def ozona(c):

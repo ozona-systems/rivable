@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "rivable"
 dynamic = ["version", "readme"]
-description = "Talk to your own Rivian over Parallax, and know whether it did what you asked"
+description = "Python library and CLI for your Rivian, with confirmation from the vehicle"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
