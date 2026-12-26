@@ -32,7 +32,7 @@ dependencies = [
 [project.optional-dependencies]
 pair = ["rivian-python-client[ble]>=2.7"]
 test = ["pytest>=8", "pytest-asyncio>=0.23", "rivian-python-client[ble]>=2.9.2", "ruff>=0.6"]
-ha = ["pytest-homeassistant-custom-component"]
+ha = ["pytest-homeassistant-custom-component>=0.13.316"]
 
 [project.scripts]
 rivable = "rivable.cli:main"
