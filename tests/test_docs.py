@@ -21,8 +21,18 @@ def test_coverage_is_written_from_the_catalog():
 
 @pytest.mark.parametrize("doc", DOCS, ids=lambda p: p.name)
 def test_links_go_somewhere(doc):
-    for to in re.findall(r"\]\(([^)#]+)[^)]*\)", doc.read_text()):
-        assert to.startswith("https://") or (doc.parent / to).exists(), to
+    text = doc.read_text()
+    for to in re.findall(r"\]\(([^)#]+)[^)]*\)", text) + re.findall(r'(?:src|srcset|href)="([^"#]+)', text):
+        assert to.startswith(("https://", "mailto:")) or (doc.parent / to).exists(), to
+
+
+def test_pictures_are_drawn_from_the_catalog():
+    img = ROOT / "docs" / "img"
+    spec = importlib.util.spec_from_file_location("draw", img / "draw.py")
+    draw = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(draw)
+    for name, picture in draw.pictures().items():
+        assert (img / name).read_text(encoding="utf-8") == picture, f"{name} is out of date: python docs/img/draw.py"
 
 
 @pytest.mark.parametrize("doc", DOCS, ids=lambda p: p.name)
