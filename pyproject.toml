@@ -1,16 +1,15 @@
 [build-system]
-requires = ["hatchling>=1.24"]
+requires = ["hatchling>=1.24", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "rivable"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "Talk to your own Rivian over Parallax, and know whether it did what you asked"
-readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "Ozona Systems", email = "hello@ozona.systems" }]
+authors = [{ name = "Ozona Systems", email = "kyle@ozona.systems" }]
 keywords = ["rivian", "parallax", "r1t", "r1s", "ev", "home assistant", "overland"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -45,6 +44,23 @@ Changelog = "https://github.com/ozona-systems/rivable/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 path = "src/rivable/__init__.py"
+
+# PyPI shows the README away from the repo, so its pictures and links need whole addresses there
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="(docs/)'
+replacement = '\1="https://raw.githubusercontent.com/ozona-systems/rivable/main/\2'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(\]\(|href=")(docs/|CONTRIBUTING|LICENSE)'
+replacement = '\1https://github.com/ozona-systems/rivable/blob/main/\2'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '> \[!NOTE\]\n'
+replacement = ''
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rivable"]

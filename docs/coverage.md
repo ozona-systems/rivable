@@ -1,5 +1,10 @@
 # What rivable covers
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/coverage-dark.svg">
+  <img src="img/coverage-light.svg" width="100%" alt="How many commands and readings are confirmed on a real vehicle, by group">
+</picture>
+
 **Confirmed** means done on a real vehicle, on that vehicle's own word: a Gen 1 R1T, software 2026.46.0, 25 December 2026.
 A confirmed reading is one that R1T sends, and that reads right against the vehicle.
 **Untested** means the message is the one rivian-python-client sends, byte for byte, and we haven't tried it on a vehicle. For a reading,

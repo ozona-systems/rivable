@@ -20,6 +20,11 @@ A command goes like this:
 3. Rivian wakes the vehicle if it's asleep.
 4. The vehicle's answer comes on the live line: waking up, checking, doing it, complete.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/answer-dark.svg">
+  <img src="img/answer-light.svg" width="100%" alt="A command goes to Rivian's cloud, on to the vehicle, and is done when the vehicle says it's complete">
+</picture>
+
 Only **complete with success** means it was done. Ask before you send, or a quick answer is lost.
 
 ## The gateway
