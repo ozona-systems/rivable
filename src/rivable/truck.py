@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from .catalog import COMMANDS, TOPICS
 from .decode import decode
-from .errors import NotSupportedError, SignInError
+from .errors import NotSupportedError, RefusedError, SignInError
 from .live import Line
 
 log = logging.getLogger("rivable")
@@ -114,6 +114,9 @@ class Truck:
                                 yield x
             except SignInError:
                 raise
+            except RefusedError as e:               # connecting too often: straight to the longest wait
+                log.debug("%s", e)
+                fails = len(RETRY_S)
             except Exception as e:                  # noqa: BLE001 - whatever dropped it, the answer is to come back
                 log.debug("the live line dropped: %s", e)
             await asyncio.sleep(RETRY_S[min(fails, len(RETRY_S) - 1)])

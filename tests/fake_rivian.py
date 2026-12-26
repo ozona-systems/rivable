@@ -30,7 +30,7 @@ class FakeRivian:
         self.answers = [answer(1), answer(3), answer()]
         self.sent = []                              # (topic, body) that arrived, signed right
         self.order = []
-        self.drop_after_send = self.drop_once = self.refuse_send = self.expired = self.no_ack = False
+        self.drop_after_send = self.drop_once = self.refuse_send = self.expired = self.no_ack = self.too_many = False
         self.connections = 0
         self.sockets = {}                           # command id -> (ws, subscription id)
 
@@ -121,6 +121,8 @@ class FakeRivian:
             if d["type"] == "connection_init":
                 if self.expired:
                     await ws.close(code=4401)
+                elif self.too_many:
+                    await ws.close(code=1013)
                 elif not self.no_ack:
                     await ws.send_json({"type": "connection_ack"})
                     await ws.send_json({"type": "ping"})

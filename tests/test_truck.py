@@ -102,6 +102,13 @@ async def test_what_never_went_out_raises(rivian, the_truck):
     assert rivian.sent == []
 
 
+async def test_connecting_too_often_is_said_and_nothing_goes_out(rivian, the_truck):
+    rivian.too_many = True
+    with pytest.raises(RefusedError) as e:
+        await the_truck.do("defrost_on")
+    assert e.value.code == "RATE_LIMITED" and rivian.sent == []
+
+
 async def test_no_key_no_command(rivian, signed_in):
     with pytest.raises(NotSetUpError):
         await Truck(signed_in, await signed_in.vehicle()).do("defrost_on")

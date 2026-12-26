@@ -90,6 +90,11 @@ mutation SendRemoteCommand($vehicleId: String!, $model: String!, $parallaxPayloa
 session, wait for `connection_ack`, then subscribe. It drops every few minutes as a matter of course: reconnect and subscribe
 again.
 
+**Rivian limits how often you connect.** About 20 new lines in four minutes was too many (25 December 2026): each one after
+that was closed with code 1013, "Rate limited". It was open again when we next tried, 13 minutes later. rivable raises a
+`RefusedError` with the code `RATE_LIMITED`, and that command was never sent. `truck.do()` opens a line for each command, so
+leave time between them, and don't count on a later command to undo an earlier one.
+
 | Subscription | Gives |
 |---|---|
 | `parallaxMessages(vehicleId, rvms)` | the topics in `rvms`: the last message on each, then each new one |
