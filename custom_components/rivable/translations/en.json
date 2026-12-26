@@ -1,0 +1,116 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Rivian",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "code": {
+        "title": "Enter the code Rivian sent you",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "vehicle": {
+        "title": "Which vehicle?",
+        "description": "To send commands, Rivable adds a phone key to your account. Afterwards, pair it from this vehicle's Configure button.",
+        "data": {
+          "vehicle": "Vehicle",
+          "commands": "Add a phone key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Rivian didn't take that email and password.",
+      "invalid_code": "Rivian didn't take that code.",
+      "cannot_connect": "Couldn't reach Rivian. Try again.",
+      "key_refused": "Rivian didn't add the phone key. An account can only hold so many: remove an old one in the Rivian app."
+    },
+    "abort": {
+      "already_configured": "That vehicle is already set up.",
+      "no_vehicles": "There are no vehicles on this account.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "battery_capacity": {
+        "name": "Battery capacity"
+      },
+      "plug": {
+        "name": "Plug"
+      },
+      "charging": {
+        "name": "Charging"
+      },
+      "charge_power": {
+        "name": "Charging power"
+      },
+      "charge_energy": {
+        "name": "Energy added"
+      },
+      "charge_time": {
+        "name": "Time to charge limit"
+      },
+      "field_outlet_power": {
+        "name": "Field charging power"
+      },
+      "field_outlet_energy": {
+        "name": "Field charging energy"
+      },
+      "parked_energy": {
+        "name": "Energy used while parked"
+      },
+      "parked_outlets": {
+        "name": "Outlets while parked"
+      },
+      "inside_temperature": {
+        "name": "Inside temperature"
+      },
+      "outside_temperature": {
+        "name": "Outside temperature"
+      },
+      "power": {
+        "name": "Power state"
+      }
+    },
+    "switch": {
+      "pet_comfort": {
+        "name": "Pet Comfort"
+      },
+      "climate_hold": {
+        "name": "Climate hold"
+      },
+      "defrost": {
+        "name": "Defrost"
+      }
+    },
+    "number": {
+      "charge_limit": {
+        "name": "Charge limit"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pair the phone key",
+        "description": "Sit in the vehicle, with Home Assistant's Bluetooth in range. On its screen open Settings > Drivers and Keys, find rivable and press Set Up. Then press Submit."
+      }
+    },
+    "error": {
+      "not_found": "No vehicle in Set Up nearby. Check its screen says it's waiting for the key.",
+      "not_paired": "The vehicle didn't take the key. Press Set Up on it again, and try once more."
+    },
+    "abort": {
+      "paired": "Paired. Commands work now.",
+      "already_paired": "This key is already paired."
+    }
+  }
+}
